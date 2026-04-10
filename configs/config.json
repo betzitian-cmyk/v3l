@@ -3,21 +3,139 @@
     "json_schema": {
       "type": "object",
       "properties": {
-        "document_type": {
-          "type": "string",
-          "description": "An overarching category for the type of document (e.g. invoice, purchase order, etc.)"
+        "invoice_number": {
+          "type": ["string", "null"],
+          "description": "The unique invoice identifier or reference number"
         },
-        "summary": {
-          "type": "string",
-          "description": "A 2-3 sentence summary describing the content of the document"
+        "invoice_date": {
+          "type": ["string", "null"],
+          "description": "The date the invoice was issued (ISO 8601 format preferred, e.g. 2024-01-15)"
         },
-        "key_points": {
+        "due_date": {
+          "type": ["string", "null"],
+          "description": "The payment due date (ISO 8601 format preferred)"
+        },
+        "payment_terms": {
+          "type": ["string", "null"],
+          "description": "Payment terms such as 'Net 30', 'Due on Receipt', etc."
+        },
+        "vendor": {
+          "type": "object",
+          "description": "Information about the vendor or seller issuing the invoice",
+          "properties": {
+            "name": {
+              "type": ["string", "null"],
+              "description": "Company or business name of the vendor"
+            },
+            "address": {
+              "type": ["string", "null"],
+              "description": "Full mailing address of the vendor"
+            },
+            "phone": {
+              "type": ["string", "null"],
+              "description": "Vendor phone number"
+            },
+            "email": {
+              "type": ["string", "null"],
+              "description": "Vendor email address"
+            },
+            "tax_id": {
+              "type": ["string", "null"],
+              "description": "Vendor tax identification number (EIN, VAT, etc.)"
+            }
+          },
+          "required": ["name", "address", "phone", "email", "tax_id"]
+        },
+        "customer": {
+          "type": "object",
+          "description": "Information about the customer or buyer being billed",
+          "properties": {
+            "name": {
+              "type": ["string", "null"],
+              "description": "Name of the customer or company being billed"
+            },
+            "address": {
+              "type": ["string", "null"],
+              "description": "Billing address of the customer"
+            },
+            "account_number": {
+              "type": ["string", "null"],
+              "description": "Customer account or reference number"
+            }
+          },
+          "required": ["name", "address", "account_number"]
+        },
+        "line_items": {
           "type": "array",
-          "items": { "type": "string" },
-          "description": "A list of key points or insights from the document"
+          "description": "Individual items, products, or services listed on the invoice",
+          "items": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": ["string", "null"],
+                "description": "Description of the item, product, or service"
+              },
+              "quantity": {
+                "type": ["number", "null"],
+                "description": "Number of units or quantity"
+              },
+              "unit_price": {
+                "type": ["number", "null"],
+                "description": "Price per unit"
+              },
+              "amount": {
+                "type": ["number", "null"],
+                "description": "Total amount for this line item (quantity x unit_price)"
+              }
+            },
+            "required": ["description", "quantity", "unit_price", "amount"]
+          }
+        },
+        "subtotal": {
+          "type": ["number", "null"],
+          "description": "Sum of all line item amounts before tax and discounts"
+        },
+        "tax_rate": {
+          "type": ["number", "null"],
+          "description": "Tax rate applied as a percentage (e.g. 8.5 for 8.5%)"
+        },
+        "tax_amount": {
+          "type": ["number", "null"],
+          "description": "Total tax amount"
+        },
+        "discount_amount": {
+          "type": ["number", "null"],
+          "description": "Any discount applied to the invoice"
+        },
+        "total_amount": {
+          "type": ["number", "null"],
+          "description": "Final total amount due including tax and after discounts"
+        },
+        "currency": {
+          "type": ["string", "null"],
+          "description": "Currency code (e.g. USD, EUR, GBP)"
+        },
+        "notes": {
+          "type": ["string", "null"],
+          "description": "Additional notes or comments on the invoice"
         }
       },
-      "required": ["document_type", "summary", "key_points"]
+      "required": [
+        "invoice_number",
+        "invoice_date",
+        "due_date",
+        "payment_terms",
+        "vendor",
+        "customer",
+        "line_items",
+        "subtotal",
+        "tax_rate",
+        "tax_amount",
+        "discount_amount",
+        "total_amount",
+        "currency",
+        "notes"
+      ]
     },
     "settings": {
       "extraction_mode": "PREMIUM",
